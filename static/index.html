@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Skrining CADe Anomali Brain MRI | EfficientAD RadImageNet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Top Clinical Header -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+          <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+          <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-title-row">
+          <h1 class="brand-title">NeuroCADe Brain MRI Screening</h1>
+          <span class="badge badge-cyan">K4 RadImageNet + MedMNIST</span>
+        </div>
+        <p class="brand-subtitle">Sistem Deteksi dan Lokalisasi Anomali Tanpa Pengawasan Berbasis EfficientAD (PDN-Small)</p>
+      </div>
+    </div>
+
+    <div class="header-badges">
+      <span class="badge badge-mono" id="header-calib-badge" title="Ambang Batas Optimal Validasi">
+        τ* = 0,01545 | σ = 4,0
+      </span>
+      <span class="badge" id="header-device-badge">
+        <span class="status-dot" id="header-status-dot"></span>
+        <span id="header-device-text">Memeriksa Peladen...</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Container -->
+  <main class="app-container">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar-column">
+      <!-- Card 1: Image Acquisition & Preset Samples -->
+      <section class="card" aria-labelledby="card-input-title">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title" id="card-input-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              Akuisisi Citra Brain MRI
+            </h2>
+            <p class="card-description">Pilih sampel uji BraTS2021 atau unggah irisan T2-FLAIR</p>
+          </div>
+          <span class="badge badge-mono">256×256 px</span>
+        </div>
+
+        <div class="card-body">
+          <!-- Radix-style Segmented Tabs -->
+          <div class="tabs-list" role="tablist" aria-label="Metode Masukan Citra">
+            <button type="button" class="tab-trigger active" id="tab-btn-samples" role="tab" aria-selected="true" data-tab="samples">
+              Galeri Sampel Uji
+            </button>
+            <button type="button" class="tab-trigger" id="tab-btn-upload" role="tab" aria-selected="false" data-tab="upload">
+              Unggah Berkas
+            </button>
+          </div>
+
+          <!-- Tab 1: Preset Sample Gallery -->
+          <div class="tab-content active" id="tab-panel-samples" role="tabpanel">
+            <div class="sample-filter-bar" role="group" aria-label="Filter Kategori Sampel">
+              <button type="button" class="filter-pill active" data-filter="all">Semua (10)</button>
+              <button type="button" class="filter-pill" data-filter="normal">Normal (5)</button>
+              <button type="button" class="filter-pill" data-filter="tumor">Glioma (5)</button>
+            </div>
+            <div class="sample-list" id="sample-list-container" aria-live="polite">
+              <!-- Populated dynamically via GET /api/samples -->
+            </div>
+          </div>
+
+          <!-- Tab 2: File Upload -->
+          <div class="tab-content" id="tab-panel-upload" role="tabpanel">
+            <input type="file" id="file-upload-input" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden />
+            <div class="dropzone" id="upload-dropzone" tabindex="0" role="button" aria-label="Area unggah berkas citra MRI">
+              <div class="dropzone-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              </div>
+              <div class="dropzone-title">Klik atau seret berkas citra ke sini</div>
+              <div class="dropzone-hint">Mendukung format .PNG, .JPG, .JPEG (Irisan Aksial 2D)</div>
+            </div>
+
+            <div class="selected-file-pill" id="selected-file-box" style="display: none;">
+              <span class="selected-file-name" id="selected-file-name">belum_ada_berkas.png</span>
+              <span class="badge badge-mono" id="selected-file-size">0 KB</span>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-run-upload" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Jalankan Inferensi Deteksi
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Model Configuration & Branch Selection -->
+      <section class="card" aria-labelledby="card-branch-title">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title" id="card-branch-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+              Konfigurasi Cabang Model
+            </h2>
+            <p class="card-description">Pilih mode agregasi peta anomali jaringan</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="select-branch-mode">Mode Peta Anomali</label>
+              <span class="badge badge-mono">PDN-Small</span>
+            </div>
+            <select class="select-input" id="select-branch-mode">
+              <option value="combined" selected>K4 Usulan: Hibrida Gabungan (0,5 ST + 0,5 AE)</option>
+              <option value="local_st">K4 Cabang Lokal: Student-Teacher (PDN-Small)</option>
+              <option value="global_ae">K4 Cabang Global: Autoencoder Rekonstruksi</option>
+            </select>
+          </div>
+          <div class="branch-desc-box" id="branch-mode-description">
+            Kombinasi deteksi anomali struktural lokal (Student-Teacher) dan konteks global (Autoencoder) dengan Teacher RadImageNet + Penalti MedMNIST.
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Interactive Segmentation Parameters (Tau & Alpha) -->
+      <section class="card" aria-labelledby="card-param-title">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title" id="card-param-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="14"/><line x1="4" x2="20" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+              Parameter Ambang Batas &amp; Visualisasi
+            </h2>
+            <p class="card-description">Pembaruan masker biner real-time 60 FPS di sisi klien</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Threshold Tau Slider + Direct Numeric Input (for BVA Testing) -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="slider-tau">Ambang Batas Segmentasi (τ)</label>
+              <span class="field-value-badge" id="label-tau-value">0,01545</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" class="range-slider" id="slider-tau" min="0" max="1" step="0.0005" value="0.01545" />
+            </div>
+            <div class="tau-input-row">
+              <input type="number" class="number-input number-input-mono" id="input-tau-direct" step="0.001" value="0.01545" aria-label="Masukan numerik ambang batas tau" placeholder="Rentang [0,00 - 1,00]" />
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-tau">Terapkan τ</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-tau">
+              Reset ke Ambang Optimal Validasi (τ* = 0,01545)
+            </button>
+          </div>
+
+          <!-- Heatmap Opacity Slider -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="slider-opacity">Opasitas Lapisan Peta Panas (α)</label>
+              <span class="field-value-badge" id="label-opacity-value">55%</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" class="range-slider" id="slider-opacity" min="0" max="100" step="1" value="55" />
+            </div>
+          </div>
+
+          <!-- Radix Switch 1: Ground Truth Contour -->
+          <div class="switch-row">
+            <div class="switch-label-group">
+              <span class="switch-title">Kontur Ground Truth Pakar</span>
+              <span class="switch-subtitle" id="gt-switch-subtitle">Tersedia pada sampel uji berlabel</span>
+            </div>
+            <button type="button" class="switch-btn" id="switch-gt-contour" role="switch" aria-checked="true" aria-label="Tampilkan kontur Ground Truth">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <!-- Radix Switch 2: Brain ROI Contour -->
+          <div class="switch-row">
+            <div class="switch-label-group">
+              <span class="switch-title">Garis Batas Masker ROI Otak</span>
+              <span class="switch-subtitle">Segmentasi morfologis parenkim</span>
+            </div>
+            <button type="button" class="switch-btn" id="switch-roi-contour" role="switch" aria-checked="true" aria-label="Tampilkan kontur batas ROI otak">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <!-- Empirical Quantiles Summary -->
+          <div class="calib-grid" aria-label="Parameter Kalibrasi Kuantil">
+            <div class="calib-item">
+              <span class="calib-key">Kuantil Cabang ST (q_a; q_b)</span>
+              <span class="calib-val" id="calib-st-text">0,14149 ; 0,17652</span>
+            </div>
+            <div class="calib-item">
+              <span class="calib-key">Kuantil Cabang AE (q_a; q_b)</span>
+              <span class="calib-val" id="calib-ae-text">0,02986 ; 0,16815</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Diagnostic & Viewport Workspace -->
+    <section class="main-column" aria-label="Area Diagnostik dan Visualisasi">
+      <!-- Validation Error Alert Banner (for EP & BVA Testing) -->
+      <div class="alert-banner" id="error-alert-banner" role="alert" aria-live="assertive">
+        <div class="alert-content">
+          <span class="alert-title" id="error-alert-title">Peringatan Validasi Sistem</span>
+          <span id="error-alert-message">-</span>
+        </div>
+        <button type="button" class="alert-close" id="btn-close-alert" aria-label="Tutup peringatan">&times;</button>
+      </div>
+
+      <!-- 4 KPI Diagnostic Cards -->
+      <div class="kpi-grid">
+        <!-- KPI 1: Screening Verdict -->
+        <div class="kpi-card" id="kpi-verdict-card">
+          <div class="kpi-header">
+            <span>Status Skrining Irisan</span>
+            <span class="badge badge-mono" id="kpi-verdict-badge">MENUNGGU</span>
+          </div>
+          <div class="kpi-main-value" id="kpi-verdict-value">-</div>
+          <div class="kpi-subtext">
+            <span>Kriteria Keputusan:</span>
+            <span class="badge-mono" id="kpi-verdict-rule">s ≥ τ</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Slice Anomaly Score -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span>Skor Anomali Irisan (s)</span>
+            <span class="badge badge-mono">Maks ROI</span>
+          </div>
+          <div class="kpi-main-value" id="kpi-score-value">0,00000</div>
+          <div class="kpi-subtext">
+            <span id="kpi-st-subscore">ST: 0,0000</span>
+            <span id="kpi-ae-subscore">AE: 0,0000</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Lesion Area Percentage -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span>Estimasi Luas Area Lesi</span>
+            <span class="badge badge-mono" id="kpi-roi-coverage">ROI: 0%</span>
+          </div>
+          <div class="kpi-main-value" id="kpi-lesion-pct">0,00%</div>
+          <div class="kpi-subtext">
+            <span>Piksel Positif (≥ τ):</span>
+            <span class="badge-mono" id="kpi-lesion-pixels">0 / 0 px</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Latency & Ground Truth Evaluation -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span>Waktu Tanggap &amp; Evaluasi</span>
+            <span class="badge badge-cyan" id="kpi-latency-badge">0,0 ms</span>
+          </div>
+          <div class="kpi-main-value" id="kpi-dice-value">Mode Klinis</div>
+          <div class="kpi-subtext">
+            <span id="kpi-iou-label">IoU Irisan:</span>
+            <span class="badge-mono" id="kpi-iou-value">Tanpa Label</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Panel Synchronized Radiological Viewports -->
+      <div class="viewport-grid">
+        <!-- Panel 1: Original MRI -->
+        <article class="viewport-card">
+          <div class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="panel-index">PANEL 01</span>
+              <h3 class="viewport-title">Citra Asli Brain MRI (T2-FLAIR)</h3>
+            </div>
+            <span class="viewport-tag" id="panel1-meta-tag">256×256 • Grayscale</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas class="mri-canvas" id="canvas-original" width="256" height="256"></canvas>
+          </div>
+          <div class="viewport-footer">
+            <span>Prapemrosesan: Interpolasi Bilinear &amp; Normalisasi Intensitas</span>
+            <span class="badge-mono" id="panel1-filename">-</span>
+          </div>
+        </article>
+
+        <!-- Panel 2: Calibrated Anomaly Heatmap -->
+        <article class="viewport-card">
+          <div class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="panel-index">PANEL 02</span>
+              <h3 class="viewport-title">Peta Panas Anomali Terkalibrasi</h3>
+            </div>
+            <span class="viewport-tag">Jet Colormap • σ = 4,0</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas class="mri-canvas" id="canvas-heatmap" width="256" height="256"></canvas>
+          </div>
+          <div class="viewport-footer">
+            <div class="colorbar-wrap">
+              <span class="badge-mono">0,00</span>
+              <div class="colorbar-gradient" title="Skala Intensitas Anomali Jet"></div>
+              <span class="badge-mono" id="colorbar-max-label">0,10</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Panel 3: Brain-Masked Alpha Overlay -->
+        <article class="viewport-card">
+          <div class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="panel-index">PANEL 03</span>
+              <h3 class="viewport-title">Overlay Peta Anomali pada ROI Otak</h3>
+            </div>
+            <span class="viewport-tag" id="panel3-alpha-tag">Opasitas α = 55%</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas class="mri-canvas" id="canvas-overlay" width="256" height="256"></canvas>
+          </div>
+          <div class="viewport-footer">
+            <span>Penekanan Latar Belakang Non-Otak (Morfologi Otomatis)</span>
+            <span class="badge-mono">Masked Full Canvas</span>
+          </div>
+        </article>
+
+        <!-- Panel 4: Interactive Binary Segmentation Mask -->
+        <article class="viewport-card">
+          <div class="viewport-header">
+            <div class="viewport-title-group">
+              <span class="panel-index">PANEL 04</span>
+              <h3 class="viewport-title">Masker Segmentasi Biner Lesi (M ≥ τ)</h3>
+            </div>
+            <span class="viewport-tag" id="panel4-tau-tag">τ = 0,01545</span>
+          </div>
+          <div class="canvas-stage">
+            <canvas class="mri-canvas" id="canvas-binary" width="256" height="256"></canvas>
+          </div>
+          <div class="viewport-footer">
+            <div class="legend-inline">
+              <span class="legend-swatch-item">
+                <span class="swatch-box" style="background: #ef4444;"></span>
+                Prediksi Lesi (≥ τ)
+              </span>
+              <span class="legend-swatch-item">
+                <span class="swatch-box" style="background: #22d3ee;"></span>
+                Ground Truth Pakar
+              </span>
+              <span class="legend-swatch-item">
+                <span class="swatch-box" style="background: #52525b;"></span>
+                Batas ROI Otak
+              </span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Telemetry Inspector & Export Actions -->
+      <div class="telemetry-bar">
+        <div class="hover-inspector" aria-live="off">
+          <span class="inspector-item">Koordinat: <strong id="insp-coords">(-, -)</strong></span>
+          <span class="inspector-item">Skor M(x,y): <strong id="insp-score">-</strong></span>
+          <span class="inspector-item">Zona: <strong id="insp-zone">-</strong></span>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-export-json">
+            Salin JSON Telemetri
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-export-png">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Ekspor Laporan Visual (.PNG)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

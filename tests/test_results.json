@@ -1,0 +1,280 @@
+{
+  "health": {
+    "status": "ok",
+    "model_loaded": true,
+    "device": "cpu",
+    "cuda_available": false,
+    "default_checkpoint": "v1_model_bmad_brain_radimagenet_final.pth",
+    "available_checkpoints": [
+      {
+        "key": "v1_model_bmad_brain_radimagenet_final",
+        "filename": "v1_model_bmad_brain_radimagenet_final.pth",
+        "model_size": "small",
+        "step": 70000
+      }
+    ],
+    "available_branch_modes": [
+      {
+        "id": "combined",
+        "name": "K4 Usulan: Hibrida Gabungan (0,5 ST + 0,5 AE)",
+        "description": "Kombinasi deteksi anomali struktural lokal (Student-Teacher) dan konteks global (Autoencoder) dengan Teacher RadImageNet + Penalti MedMNIST."
+      },
+      {
+        "id": "local_st",
+        "name": "K4 Cabang Lokal: Student-Teacher (PDN-Small)",
+        "description": "Mendeteksi anomali tekstur dan batas struktural fokal menggunakan kemiripan fitur lokal PDN-Small."
+      },
+      {
+        "id": "global_ae",
+        "name": "K4 Cabang Global: Autoencoder Rekonstruksi",
+        "description": "Mendeteksi anomali konteks anatomi global melalui kesalahan rekonstruksi jaringan Autoencoder."
+      }
+    ],
+    "calibration": {
+      "q_st_a": 0.14149,
+      "q_st_b": 0.17652,
+      "q_ae_a": 0.02986,
+      "q_ae_b": 0.16815,
+      "tau_star": 0.01545,
+      "gaussian_sigma": 4.0,
+      "image_size": 256
+    }
+  },
+  "ep_results": [
+    {
+      "id": "EP-01",
+      "description": "Unggah citra MRI Normal format .png (240x240 px)",
+      "partition": "Kelas Valid",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "s=0.00000, Verdict=Normal"
+    },
+    {
+      "id": "EP-02",
+      "description": "Unggah citra MRI Lesi Glioma format .png (240x240 px)",
+      "partition": "Kelas Valid",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "s=1.82829, Luas Lesi=33.17%"
+    },
+    {
+      "id": "EP-03",
+      "description": "Unggah citra MRI format .jpg / .jpeg terkompresi",
+      "partition": "Kelas Valid",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "s=1.75788, Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "EP-04",
+      "description": "Pemilihan sampel uji bawaan (sample_id='tumor_01')",
+      "partition": "Kelas Valid",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Dice=0.7815, IoU=0.6414"
+    },
+    {
+      "id": "EP-05",
+      "description": "Pemilihan mode cabang deteksi spesifik (local_st & global_ae)",
+      "partition": "Kelas Valid",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "s_ST=3.45077, s_AE=0.30876"
+    },
+    {
+      "id": "EP-06",
+      "description": "Unggah berkas dokumen non-citra (.pdf / .txt)",
+      "partition": "Kelas Tidak Valid",
+      "expected_http": 400,
+      "actual_http": 400,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Format berkas '.pdf' tidak didukung. Sistem hanya menerima citra format .png, .jpg, atau .jpeg."
+    },
+    {
+      "id": "EP-07",
+      "description": "Unggah berkas citra .png dengan biner rusak (corrupted)",
+      "partition": "Kelas Tidak Valid",
+      "expected_http": 400,
+      "actual_http": 400,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Berkas citra rusak (corrupted binary) atau bukan merupakan matriks gambar yang valid."
+    },
+    {
+      "id": "EP-08",
+      "description": "Unggah berkas citra kosong berukuran 0 byte",
+      "partition": "Kelas Tidak Valid",
+      "expected_http": 400,
+      "actual_http": 400,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Berkas citra kosong (0 byte). Silakan unggah berkas citra Brain MRI yang valid."
+    },
+    {
+      "id": "EP-09",
+      "description": "Unggah citra berdimensi terlalu kecil (16x16 piksel < 32x32)",
+      "partition": "Kelas Tidak Valid",
+      "expected_http": 400,
+      "actual_http": 400,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Dimensi citra (16x16 piksel) berada di luar rentang yang diizinkan (32x32 hingga 4096x4096 piksel)."
+    },
+    {
+      "id": "EP-10",
+      "description": "Kirim permintaan inferensi tanpa lampiran berkas maupun ID sampel",
+      "partition": "Kelas Tidak Valid",
+      "expected_http": 400,
+      "actual_http": 400,
+      "passed": true,
+      "status_text": "Berhasil (Valid)",
+      "note": "Permintaan inferensi ditolak karena tidak ada berkas citra yang diunggah atau sampel yang dipilih."
+    }
+  ],
+  "bva_results": [
+    {
+      "id": "BVA-01",
+      "tau_input": -0.01,
+      "description": "Di bawah batas minimum (-0,01)",
+      "expected_http": 422,
+      "actual_http": 422,
+      "passed": true,
+      "note": "Nilai ambang batas segmentasi tau = -0.0100 berada di luar rentang sah [0,00; 1,00]."
+    },
+    {
+      "id": "BVA-02",
+      "tau_input": 0.0,
+      "description": "Tepat pada batas minimum (0,00)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=19915 (100.0% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-03",
+      "tau_input": 0.01,
+      "description": "Tepat di atas batas minimum (0,01)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=6746 (33.87% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-04",
+      "tau_input": 0.01545,
+      "description": "Nilai ambang optimal validasi (tau* = 0,01545)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=6606 (33.17% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-05",
+      "tau_input": 0.5,
+      "description": "Nilai nominal tengah rentang (0,50)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=1762 (8.85% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-06",
+      "tau_input": 0.99,
+      "description": "Tepat di bawah batas maksimum (0,99)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=751 (3.77% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-07",
+      "tau_input": 1.0,
+      "description": "Tepat pada batas maksimum (1,00)",
+      "expected_http": 200,
+      "actual_http": 200,
+      "passed": true,
+      "note": "Piksel Lesi=740 (3.72% ROI), Verdict=Terindikasi Anomali"
+    },
+    {
+      "id": "BVA-08",
+      "tau_input": 1.01,
+      "description": "Di atas batas maksimum (1,01)",
+      "expected_http": 422,
+      "actual_http": 422,
+      "passed": true,
+      "note": "Nilai ambang batas segmentasi tau = 1.0100 berada di luar rentang sah [0,00; 1,00]."
+    }
+  ],
+  "latency_benchmark": {
+    "device": "cpu",
+    "runs": 10,
+    "engine_mean_ms": 565.95,
+    "engine_std_ms": 47.67,
+    "engine_min_ms": 518.01,
+    "engine_max_ms": 656.68,
+    "roundtrip_mean_ms": 615.71,
+    "per_sample": [
+      {
+        "id": "normal_01",
+        "engine_ms": 520.71,
+        "roundtrip_ms": 573.33
+      },
+      {
+        "id": "normal_02",
+        "engine_ms": 529.24,
+        "roundtrip_ms": 572.65
+      },
+      {
+        "id": "normal_03",
+        "engine_ms": 553.78,
+        "roundtrip_ms": 602.9
+      },
+      {
+        "id": "normal_04",
+        "engine_ms": 656.68,
+        "roundtrip_ms": 701.56
+      },
+      {
+        "id": "normal_05",
+        "engine_ms": 570.91,
+        "roundtrip_ms": 644.39
+      },
+      {
+        "id": "tumor_01",
+        "engine_ms": 539.65,
+        "roundtrip_ms": 586.65
+      },
+      {
+        "id": "tumor_02",
+        "engine_ms": 518.01,
+        "roundtrip_ms": 568.65
+      },
+      {
+        "id": "tumor_03",
+        "engine_ms": 632.68,
+        "roundtrip_ms": 675.83
+      },
+      {
+        "id": "tumor_04",
+        "engine_ms": 544.5,
+        "roundtrip_ms": 591.03
+      },
+      {
+        "id": "tumor_05",
+        "engine_ms": 593.39,
+        "roundtrip_ms": 640.09
+      }
+    ]
+  }
+}

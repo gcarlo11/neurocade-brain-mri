@@ -1,0 +1,117 @@
+[
+  {
+    "id": "normal_01",
+    "filename": "00000_96.png",
+    "title": "Normal #1 (00000_96)",
+    "category": "normal",
+    "label_text": "Normal (Sehat)",
+    "image_path": "samples/normal/00000_96.png",
+    "gt_mask_path": null,
+    "baseline_score": 0.0,
+    "description": "Irisan aksial T2-FLAIR sehat tanpa lesi (cakupan ROI otak 27.9%)."
+  },
+  {
+    "id": "normal_02",
+    "filename": "00000_97.png",
+    "title": "Normal #2 (00000_97)",
+    "category": "normal",
+    "label_text": "Normal (Sehat)",
+    "image_path": "samples/normal/00000_97.png",
+    "gt_mask_path": null,
+    "baseline_score": 0.0,
+    "description": "Irisan aksial T2-FLAIR sehat tanpa lesi (cakupan ROI otak 27.7%)."
+  },
+  {
+    "id": "normal_03",
+    "filename": "00000_98.png",
+    "title": "Normal #3 (00000_98)",
+    "category": "normal",
+    "label_text": "Normal (Sehat)",
+    "image_path": "samples/normal/00000_98.png",
+    "gt_mask_path": null,
+    "baseline_score": 0.0,
+    "description": "Irisan aksial T2-FLAIR sehat tanpa lesi (cakupan ROI otak 27.4%)."
+  },
+  {
+    "id": "normal_04",
+    "filename": "00000_99.png",
+    "title": "Normal #4 (00000_99)",
+    "category": "normal",
+    "label_text": "Normal (Sehat)",
+    "image_path": "samples/normal/00000_99.png",
+    "gt_mask_path": null,
+    "baseline_score": 0.0,
+    "description": "Irisan aksial T2-FLAIR sehat tanpa lesi (cakupan ROI otak 27.1%)."
+  },
+  {
+    "id": "normal_05",
+    "filename": "00020_94.png",
+    "title": "Normal #5 (00020_94)",
+    "category": "normal",
+    "label_text": "Normal (Sehat)",
+    "image_path": "samples/normal/00020_94.png",
+    "gt_mask_path": null,
+    "baseline_score": 0.0,
+    "description": "Irisan aksial T2-FLAIR sehat tanpa lesi (cakupan ROI otak 29.9%)."
+  },
+  {
+    "id": "tumor_01",
+    "filename": "00002_84.png",
+    "title": "Glioma #1 (00002_84)",
+    "category": "tumor",
+    "label_text": "Anomali (Lesi Tumor)",
+    "image_path": "samples/tumor/00002_84.png",
+    "gt_mask_path": "samples/tumor_labels/00002_84.png",
+    "baseline_score": 1.82829,
+    "baseline_dice": 0.7815,
+    "description": "Irisan aksial T2-FLAIR dengan lesi tumor (luas lesi 33.2% ROI, Dice 0.781)."
+  },
+  {
+    "id": "tumor_02",
+    "filename": "00002_76.png",
+    "title": "Glioma #2 (00002_76)",
+    "category": "tumor",
+    "label_text": "Anomali (Lesi Tumor)",
+    "image_path": "samples/tumor/00002_76.png",
+    "gt_mask_path": "samples/tumor_labels/00002_76.png",
+    "baseline_score": 1.48865,
+    "baseline_dice": 0.7338,
+    "description": "Irisan aksial T2-FLAIR dengan lesi tumor (luas lesi 40.5% ROI, Dice 0.734)."
+  },
+  {
+    "id": "tumor_03",
+    "filename": "00006_68.png",
+    "title": "Glioma #3 (00006_68)",
+    "category": "tumor",
+    "label_text": "Anomali (Lesi Tumor)",
+    "image_path": "samples/tumor/00006_68.png",
+    "gt_mask_path": "samples/tumor_labels/00006_68.png",
+    "baseline_score": 1.17236,
+    "baseline_dice": 0.7282,
+    "description": "Irisan aksial T2-FLAIR dengan lesi tumor (luas lesi 34.1% ROI, Dice 0.728)."
+  },
+  {
+    "id": "tumor_04",
+    "filename": "00012_68.png",
+    "title": "Glioma #4 (00012_68)",
+    "category": "tumor",
+    "label_text": "Anomali (Lesi Tumor)",
+    "image_path": "samples/tumor/00012_68.png",
+    "gt_mask_path": "samples/tumor_labels/00012_68.png",
+    "baseline_score": 1.04962,
+    "baseline_dice": 0.6779,
+    "description": "Irisan aksial T2-FLAIR dengan lesi tumor (luas lesi 20.9% ROI, Dice 0.678)."
+  },
+  {
+    "id": "tumor_05",
+    "filename": "00006_60.png",
+    "title": "Glioma #5 (00006_60)",
+    "category": "tumor",
+    "label_text": "Anomali (Lesi Tumor)",
+    "image_path": "samples/tumor/00006_60.png",
+    "gt_mask_path": "samples/tumor_labels/00006_60.png",
+    "baseline_score": 1.10508,
+    "baseline_dice": 0.6723,
+    "description": "Irisan aksial T2-FLAIR dengan lesi tumor (luas lesi 28.6% ROI, Dice 0.672)."
+  }
+]
