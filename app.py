@@ -10,6 +10,7 @@ Exposes RESTful endpoints:
 
 from __future__ import annotations
 
+import anyio
 from contextlib import asynccontextmanager
 import json
 from pathlib import Path
@@ -27,26 +28,17 @@ except ImportError:
     from inference_engine import BrainAnomalyInferenceEngine, InferenceInputError
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_DIR = (
-    BASE_DIR / "model"
-    if (BASE_DIR / "model").exists()
-    else BASE_DIR.parent / "model"
-)
 STATIC_DIR = BASE_DIR / "static"
 SAMPLES_DIR = BASE_DIR / "samples"
 MANIFEST_PATH = SAMPLES_DIR / "manifest.json"
 
-engine = BrainAnomalyInferenceEngine(model_dir=MODEL_DIR)
+engine = BrainAnomalyInferenceEngine(
+    model_dir=BASE_DIR / "model",
+)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Load PyTorch checkpoints and calibration statistics into memory at server startup."""
-    STATIC_DIR.mkdir(parents=True, exist_ok=True)
-    SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
-    if not engine.checkpoints:
-        engine.load_models()
-    yield
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 app = FastAPI(
@@ -57,7 +49,6 @@ app = FastAPI(
         "dan penalti distribusi MedMNIST."
     ),
     version="1.0.0",
-    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -111,7 +102,7 @@ def _load_samples_manifest() -> List[Dict[str, Any]]:
 
 
 @app.get("/api/health")
-async def health_check() -> Dict[str, Any]:
+def health_check() -> Dict[str, Any]:
     """Check server readiness, compute device, and model calibration status."""
     if not engine.checkpoints:
         engine.load_models()
@@ -119,7 +110,7 @@ async def health_check() -> Dict[str, Any]:
 
 
 @app.get("/api/samples")
-async def list_samples() -> Dict[str, Any]:
+def list_samples() -> Dict[str, Any]:
     """List built-in representative Brain MRI test samples (Normal & Glioma Tumor)."""
     samples = _load_samples_manifest()
     return {
@@ -129,8 +120,23 @@ async def list_samples() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/models")
+def list_models() -> Dict[str, Any]:
+    """List available experimental models (K1-K4) and checkpoint variants."""
+    if not engine.checkpoints:
+        engine.load_models()
+    info = engine.get_health_info()
+    return {
+        "status": "success",
+        "default_checkpoint": engine.default_checkpoint_key,
+        "active_checkpoint": engine.default_checkpoint_key,
+        "experiments": info["available_experiments"],
+        "checkpoints": info["available_checkpoints"],
+    }
+
+
 @app.post("/api/predict")
-async def predict_anomaly(
+def predict_anomaly(
     file: Optional[UploadFile] = File(default=None),
     sample_id: Optional[str] = Form(default=None),
     tau: Optional[str] = Form(default=None),
@@ -163,7 +169,7 @@ async def predict_anomaly(
     if file is not None and file.filename:
         filename = file.filename
         content_type = file.content_type
-        file_bytes = await file.read()
+        file_bytes = file.file.read()
     elif sample_id is not None and sample_id.strip() != "":
         manifest = _load_samples_manifest()
         matched = next((s for s in manifest if s["id"] == sample_id.strip()), None)
@@ -212,7 +218,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/")
-async def serve_index() -> FileResponse:
+def serve_index() -> FileResponse:
     """Serve the main single-page clinical dashboard."""
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():

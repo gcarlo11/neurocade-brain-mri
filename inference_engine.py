@@ -39,33 +39,106 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 ALLOWED_MIME_TYPES = {"image/png", "image/jpeg", "image/jpg"}
 
-# Empirical calibration quantiles obtained on BMAD BraTS2021 validation split (valid/good)
-# and optimal threshold tau* obtained on valid/Ungood (strict no-leakage protocol).
-DEFAULT_CALIBRATION = {
-    "q_st_a": 0.14149,
-    "q_st_b": 0.17652,
-    "q_ae_a": 0.02986,
-    "q_ae_b": 0.16815,
-    "tau_star": 0.01545,
-    "gaussian_sigma": 4.0,
-    "image_size": 256,
+# Factorial 2x2 Experimental Configurations and Empirical Calibration Parameters
+# extracted from BMAD BraTS2021 validation split (39 normal slices for quantiles qa & qb;
+# 44 tumor slices for optimal threshold tau* with strict no-leakage protocol, Table V-1).
+EXPERIMENT_CONFIGS = {
+    "k4": {
+        "id": "k4",
+        "code": "K4",
+        "name": "K4: Usulan (Teacher RadImageNet + Penalti MedMNIST)",
+        "teacher": "RadImageNet ResNet-50 Distilled",
+        "ood_penalty": "MedMNIST",
+        "description": "Konfigurasi usulan optimal. Kalibrasi kuantil sehat (Δq = 0,03503), Dice Score tertinggi (46,03%), dan Image AUROC 87,09%.",
+        "calibration": {
+            "q_st_a": 0.14149,
+            "q_st_b": 0.17652,
+            "q_ae_a": 0.02986,
+            "q_ae_b": 0.16815,
+            "tau_star": 0.01545,
+            "gaussian_sigma": 4.0,
+            "image_size": 256,
+        },
+        "status": "Pulih Optimal",
+        "validation_dice": 57.91,
+    },
+    "k3": {
+        "id": "k3",
+        "code": "K3",
+        "name": "K3: Ablasi Teacher (Teacher RadImageNet + Penalti ImageNet)",
+        "teacher": "RadImageNet ResNet-50 Distilled",
+        "ood_penalty": "ImageNet",
+        "description": "Adaptasi domain radiologi tanpa penalti medis (Δq = 0,02940, Dice Score 42,91%, Image AUROC 86,22%).",
+        "calibration": {
+            "q_st_a": 0.05337,
+            "q_st_b": 0.08277,
+            "q_ae_a": 0.03077,
+            "q_ae_b": 0.18947,
+            "tau_star": 0.01878,
+            "gaussian_sigma": 4.0,
+            "image_size": 256,
+        },
+        "status": "Pulih / Normal",
+        "validation_dice": 48.30,
+    },
+    "k2": {
+        "id": "k2",
+        "code": "K2",
+        "name": "K2: Ablasi Penalti (Teacher ImageNet + Penalti MedMNIST)",
+        "teacher": "ImageNet WideResNet-101 Distilled",
+        "ood_penalty": "MedMNIST",
+        "description": "Teacher umum dengan penalti medis. Mengalami keruntuhan skala kuantil cabang ST (Δq = 0,00000, Dice Score 33,63%).",
+        "calibration": {
+            "q_st_a": 0.33081,
+            "q_st_b": 0.33081,
+            "q_ae_a": 0.05666,
+            "q_ae_b": 0.19582,
+            "tau_star": -0.02034,
+            "gaussian_sigma": 4.0,
+            "image_size": 256,
+        },
+        "status": "Runtuh (Quantile Plateau)",
+        "validation_dice": 37.23,
+    },
+    "k1": {
+        "id": "k1",
+        "code": "K1",
+        "name": "K1: Baseline (Teacher ImageNet + Penalti ImageNet)",
+        "teacher": "ImageNet WideResNet-101 Distilled",
+        "ood_penalty": "ImageNet (Baseline)",
+        "description": "Baseline bawaan EfficientAD. Mengalami keruntuhan skala kuantil cabang ST (Δq = 0,00000, Dice Score 38,44%).",
+        "calibration": {
+            "q_st_a": 0.22548,
+            "q_st_b": 0.22548,
+            "q_ae_a": 0.05628,
+            "q_ae_b": 0.17584,
+            "tau_star": 2.10983,
+            "gaussian_sigma": 4.0,
+            "image_size": 256,
+        },
+        "status": "Runtuh (Quantile Plateau)",
+        "validation_dice": 52.70,
+    },
 }
+
+# Empirical calibration quantiles for default model (K4 Usulan)
+DEFAULT_CALIBRATION = dict(EXPERIMENT_CONFIGS["k4"]["calibration"])
 
 BRANCH_MODES = {
     "combined": {
         "id": "combined",
-        "name": "K4 Usulan: Hibrida Gabungan (0,5 ST + 0,5 AE)",
-        "description": "Kombinasi deteksi anomali struktural lokal (Student-Teacher) dan konteks global (Autoencoder) dengan Teacher RadImageNet + Penalti MedMNIST.",
+        "name": "Hibrida Gabungan (0,5 ST + 0,5 AE)",
+        "description": "Kombinasi deteksi anomali struktural fokal (Student-Teacher) dan konteks anatomi global (Autoencoder).",
     },
     "local_st": {
         "id": "local_st",
-        "name": "K4 Cabang Lokal: Student-Teacher (PDN-Small)",
-        "description": "Mendeteksi anomali tekstur dan batas struktural fokal menggunakan kemiripan fitur lokal PDN-Small.",
+        "name": "Cabang Lokal: Student-Teacher (PDN-Small)",
+        "description": "Mendeteksi anomali tekstur dan batas batas fokal menggunakan ketidakcocokan fitur representasi lokal PDN-Small.",
     },
     "global_ae": {
         "id": "global_ae",
-        "name": "K4 Cabang Global: Autoencoder Rekonstruksi",
-        "description": "Mendeteksi anomali konteks anatomi global melalui kesalahan rekonstruksi jaringan Autoencoder.",
+        "name": "Cabang Global: Autoencoder Rekonstruksi",
+        "description": "Mendeteksi anomali konteks anatomi menyeluruh melalui kesalahan rekonstruksi struktural jaringan Autoencoder.",
     },
 }
 
@@ -137,6 +210,43 @@ def encode_array_to_base64(arr: np.ndarray) -> str:
     return base64.b64encode(contiguous.tobytes()).decode("ascii")
 
 
+def identify_experiment_and_variant(pth_path: Path) -> Tuple[str, str, str, str]:
+    """
+    Classify a .pth file into an experiment (K1-K4) and variant (final, best, last).
+    Returns (experiment_id, variant, variant_label, unique_key).
+    """
+    path_str = pth_path.as_posix().lower()
+    name_str = pth_path.name.lower()
+
+    if "baseline" in path_str:
+        if "medmnist" in path_str:
+            exp_id = "k2"
+        else:
+            exp_id = "k1"
+    elif "domain adapted" in path_str or "radimagenet" in path_str:
+        if "medmnist" in path_str or "v1_model_bmad_brain_radimagenet" in name_str:
+            exp_id = "k4"
+        elif "imagenet" in path_str:
+            exp_id = "k3"
+        else:
+            exp_id = "k4"
+    else:
+        exp_id = "k4" if "radimagenet" in name_str else "k1"
+
+    if "best" in name_str:
+        variant = "best"
+        variant_label = "Bobot Terbaik Validasi (Best Validation)"
+    elif "last" in name_str:
+        variant = "last"
+        variant_label = "Bobot Terakhir (Checkpoint Last)"
+    else:
+        variant = "final"
+        variant_label = "Bobot Akhir (Final 70.000 Iterasi)"
+
+    key = f"{exp_id}_{variant}"
+    return exp_id, variant, variant_label, key
+
+
 @dataclass
 class CheckpointBundle:
     """Holds a loaded EfficientAD model and its normalization statistics."""
@@ -144,20 +254,32 @@ class CheckpointBundle:
     key: str
     filename: str
     path: Path
-    model: EfficientAD
-    teacher_mean: torch.Tensor
-    teacher_std: torch.Tensor
-    step: int
-    teacher_source: str
-    model_size: str
-    padding: bool
+    experiment_id: str
+    experiment_name: str
+    variant: str
+    variant_label: str
+    calibration: Dict[str, Any]
+    model: Optional[EfficientAD] = None
+    teacher_mean: Optional[torch.Tensor] = None
+    teacher_std: Optional[torch.Tensor] = None
+    step: int = 70000
+    teacher_source: str = ""
+    model_size: str = "small"
+    padding: bool = False
+    is_loaded: bool = False
 
 
 class BrainAnomalyInferenceEngine:
     """Manages model lifecycle and executes the Brain MRI CADe inference pipeline."""
 
-    def __init__(self, model_dir: Path, device: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        model_dir: Path,
+        extra_model_dir: Optional[Path] = None,
+        device: Optional[str] = None,
+    ) -> None:
         self.model_dir = Path(model_dir)
+        self.extra_model_dir = Path(extra_model_dir) if extra_model_dir else None
         if device is None:
             self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         else:
@@ -168,93 +290,186 @@ class BrainAnomalyInferenceEngine:
         self.normalize = transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)
 
         self.checkpoints: Dict[str, CheckpointBundle] = {}
-        self.default_checkpoint_key: Optional[str] = None
+        self.aliases: Dict[str, str] = {}
+        self.default_checkpoint_key: str = "k4_final"
 
     def load_models(self) -> None:
-        """Discover and load .pth checkpoints from the model directory into memory."""
-        if not self.model_dir.exists():
+        """Discover and index .pth checkpoints from model directories, preloading default K4."""
+        search_dirs: List[Path] = []
+        if self.model_dir.exists():
+            search_dirs.append(self.model_dir)
+        if self.extra_model_dir and self.extra_model_dir.exists():
+            if self.extra_model_dir.resolve() not in [d.resolve() for d in search_dirs]:
+                search_dirs.append(self.extra_model_dir)
+
+        all_pth_files: List[Path] = []
+        for s_dir in search_dirs:
+            for pth in s_dir.rglob("*.pth"):
+                all_pth_files.append(pth)
+
+        # Fallback to parent model directory only if no checkpoints found
+        if not all_pth_files:
+            parent_model = self.model_dir.parent / "model"
+            if parent_model.exists():
+                for pth in parent_model.rglob("*.pth"):
+                    all_pth_files.append(pth)
+
+        if not all_pth_files:
             raise FileNotFoundError(
-                f"Direktori model tidak ditemukan pada jalur: {self.model_dir}"
+                f"Tidak ditemukan berkas bobot model (.pth) di dalam {search_dirs}"
             )
 
-        pth_files = sorted(self.model_dir.rglob("*.pth"))
-        if not pth_files:
-            raise FileNotFoundError(
-                f"Tidak ditemukan berkas bobot model (.pth) di dalam {self.model_dir}"
-            )
+        # Sort paths deterministically
+        all_pth_files = sorted(all_pth_files, key=lambda p: (len(str(p)), str(p)))
 
-        for pth_path in pth_files:
-            ckpt = torch.load(pth_path, map_location=self.device, weights_only=False)
-            if "model_state_dict" not in ckpt:
+        for pth_path in all_pth_files:
+            exp_id, variant, variant_label, key = identify_experiment_and_variant(pth_path)
+            exp_meta = EXPERIMENT_CONFIGS.get(exp_id, EXPERIMENT_CONFIGS["k4"])
+
+            if key in self.checkpoints:
                 continue
 
-            cfg = ckpt.get("config", {})
-            model_cfg = cfg.get("model", {})
-            out_channels = int(model_cfg.get("out_channels", 384))
-            model_size = str(model_cfg.get("model_size", "small"))
-            padding = bool(model_cfg.get("padding", False))
-
-            net = EfficientAD(
-                out_channels=out_channels,
-                model_size=model_size,
-                padding=padding,
-            ).to(self.device)
-            net.load_state_dict(ckpt["model_state_dict"])
-            net.eval()
-
-            t_mean = ckpt["teacher_mean"].to(self.device)
-            t_std = ckpt["teacher_std"].to(self.device)
-            step = int(ckpt.get("step", 70000))
-            teacher_source = str(
-                ckpt.get("teacher_source", "RadImageNet ResNet-50 Distilled")
-            )
-
-            key = pth_path.stem
+            teacher_src = exp_meta["teacher"]
             bundle = CheckpointBundle(
                 key=key,
                 filename=pth_path.name,
                 path=pth_path,
-                model=net,
-                teacher_mean=t_mean,
-                teacher_std=t_std,
-                step=step,
-                teacher_source=teacher_source,
-                model_size=model_size,
-                padding=padding,
+                experiment_id=exp_id,
+                experiment_name=exp_meta["name"],
+                variant=variant,
+                variant_label=variant_label,
+                calibration=dict(exp_meta["calibration"]),
+                model=None,
+                teacher_mean=None,
+                teacher_std=None,
+                step=70000,
+                teacher_source=teacher_src,
+                model_size="small",
+                padding=False,
+                is_loaded=False,
             )
             self.checkpoints[key] = bundle
 
-            if "final" in key.lower() or self.default_checkpoint_key is None:
-                self.default_checkpoint_key = key
+            # Register aliases for filenames and stems
+            self.aliases[pth_path.stem] = key
+            self.aliases[pth_path.name] = key
+            if variant == "final":
+                self.aliases[exp_id] = key
 
-        if not self.checkpoints:
-            raise RuntimeError("Gagal memuat bobot model EfficientAD yang valid.")
+        # Specific well-known aliases
+        self.aliases["v1_model_bmad_brain_radimagenet_final"] = "k4_final"
+        self.aliases["model_bmad_brain_radimagenet_final"] = "k4_final"
+        self.aliases["model_bmad_brain_radimagenet_best"] = "k4_best"
+        self.aliases["k4"] = "k4_final"
+        self.aliases["k3"] = "k3_final"
+        self.aliases["k2"] = "k2_final"
+        self.aliases["k1"] = "k1_final"
+
+        if "k4_final" in self.checkpoints:
+            self.default_checkpoint_key = "k4_final"
+        elif self.checkpoints:
+            self.default_checkpoint_key = next(iter(self.checkpoints.keys()))
+        else:
+            raise RuntimeError("Gagal memuat katalog bobot model EfficientAD yang valid.")
+
+        # Preload the default bundle
+        self.ensure_bundle_loaded(self.checkpoints[self.default_checkpoint_key])
+
+    def ensure_bundle_loaded(self, bundle: CheckpointBundle) -> CheckpointBundle:
+        """Lazily load PyTorch weights into memory if not already loaded."""
+        if bundle.is_loaded and bundle.model is not None:
+            return bundle
+
+        ckpt = torch.load(bundle.path, map_location=self.device, weights_only=False)
+        if "model_state_dict" not in ckpt:
+            raise RuntimeError(f"Berkas checkpoint '{bundle.filename}' tidak memiliki model_state_dict.")
+
+        cfg = ckpt.get("config", {})
+        model_cfg = cfg.get("model", {})
+        out_channels = int(model_cfg.get("out_channels", 384))
+        model_size = str(model_cfg.get("model_size", "small"))
+        padding = bool(model_cfg.get("padding", False))
+
+        net = EfficientAD(
+            out_channels=out_channels,
+            model_size=model_size,
+            padding=padding,
+        ).to(self.device)
+        net.load_state_dict(ckpt["model_state_dict"])
+        net.eval()
+
+        bundle.model = net
+        bundle.teacher_mean = ckpt["teacher_mean"].to(self.device)
+        bundle.teacher_std = ckpt["teacher_std"].to(self.device)
+        bundle.step = int(ckpt.get("step", ckpt.get("iteration", 70000)))
+        bundle.teacher_source = str(
+            ckpt.get(
+                "teacher_source",
+                EXPERIMENT_CONFIGS.get(bundle.experiment_id, {}).get(
+                    "teacher", "RadImageNet ResNet-50 Distilled"
+                ),
+            )
+        )
+        bundle.model_size = model_size
+        bundle.padding = padding
+        bundle.is_loaded = True
+        return bundle
+
+    def resolve_checkpoint_key(self, key: Optional[str]) -> str:
+        """Resolve a raw key or alias into an indexed checkpoint key."""
+        if not key:
+            return self.default_checkpoint_key
+        raw = str(key).strip()
+        if raw in self.checkpoints:
+            return raw
+        lower = raw.lower()
+        if lower in self.checkpoints:
+            return lower
+        if raw in self.aliases and self.aliases[raw] in self.checkpoints:
+            return self.aliases[raw]
+        if lower in self.aliases and self.aliases[lower] in self.checkpoints:
+            return self.aliases[lower]
+        return self.default_checkpoint_key
 
     def get_health_info(self) -> Dict[str, Any]:
-        """Return hardware and model readiness metadata for GET /api/health."""
-        is_loaded = len(self.checkpoints) > 0 and self.default_checkpoint_key is not None
+        """Return hardware, model readiness, and available experiments for GET /api/health."""
+        is_loaded = len(self.checkpoints) > 0 and self.default_checkpoint_key in self.checkpoints
         default_bundle = (
             self.checkpoints[self.default_checkpoint_key] if is_loaded else None
         )
+        active_calib = default_bundle.calibration if default_bundle else self.calibration
         return {
             "status": "ok" if is_loaded else "uninitialized",
             "model_loaded": is_loaded,
             "device": str(self.device),
             "cuda_available": torch.cuda.is_available(),
             "default_checkpoint": (
+                default_bundle.key if default_bundle else None
+            ),
+            "default_checkpoint_filename": (
                 default_bundle.filename if default_bundle else None
             ),
+            "active_checkpoint": (
+                default_bundle.key if default_bundle else None
+            ),
+            "available_experiments": list(EXPERIMENT_CONFIGS.values()),
             "available_checkpoints": [
                 {
                     "key": b.key,
                     "filename": b.filename,
+                    "experiment_id": b.experiment_id,
+                    "experiment_name": b.experiment_name,
+                    "variant": b.variant,
+                    "variant_label": b.variant_label,
                     "model_size": b.model_size,
                     "step": b.step,
+                    "is_loaded": b.is_loaded,
+                    "calibration": b.calibration,
                 }
                 for b in self.checkpoints.values()
             ],
             "available_branch_modes": list(BRANCH_MODES.values()),
-            "calibration": self.calibration,
+            "calibration": active_calib,
         }
 
     @staticmethod
@@ -361,17 +576,18 @@ class BrainAnomalyInferenceEngine:
                 status_code=400,
             )
 
-        tau_val = self.validate_threshold(tau, self.calibration["tau_star"])
+        selected_key = self.resolve_checkpoint_key(checkpoint_key)
+        bundle = self.checkpoints[selected_key]
+        self.ensure_bundle_loaded(bundle)
+        calib = bundle.calibration
+
+        default_tau = float(np.clip(calib["tau_star"], 0.0, 1.0))
+        tau_val = self.validate_threshold(tau, default_tau)
         gray_pil, orig_size = self.validate_and_open_image(
             file_bytes=file_bytes,
             filename=filename,
             content_type=content_type,
         )
-
-        selected_key = checkpoint_key or self.default_checkpoint_key
-        if selected_key not in self.checkpoints:
-            selected_key = self.default_checkpoint_key
-        bundle = self.checkpoints[selected_key]
 
         t0 = time.perf_counter()
 
@@ -398,10 +614,10 @@ class BrainAnomalyInferenceEngine:
             ae_raw = ae_map_t[0, 0].detach().cpu().numpy().astype(np.float32)
 
         # 4. Quantile Calibration (q_a = 90%, q_b = 99.5% on valid/good)
-        q_st_a = float(self.calibration["q_st_a"])
-        q_st_b = float(self.calibration["q_st_b"])
-        q_ae_a = float(self.calibration["q_ae_a"])
-        q_ae_b = float(self.calibration["q_ae_b"])
+        q_st_a = float(calib["q_st_a"])
+        q_st_b = float(calib["q_st_b"])
+        q_ae_a = float(calib["q_ae_a"])
+        q_ae_b = float(calib["q_ae_b"])
 
         spread_st = max(q_st_b - q_st_a, 1e-4)
         spread_ae = max(q_ae_b - q_ae_a, 1e-4)
@@ -418,7 +634,7 @@ class BrainAnomalyInferenceEngine:
             selected_raw_map = combined_norm
 
         # 5. Gaussian Smoothing (sigma = 4.0) & Background Suppression
-        sigma = float(self.calibration["gaussian_sigma"])
+        sigma = float(calib.get("gaussian_sigma", 4.0))
         smoothed_map = gaussian_filter(selected_raw_map, sigma=sigma).astype(np.float32)
 
         # Suppress non-brain background pixels to 0.0 and clamp negative values inside ROI
@@ -494,8 +710,9 @@ class BrainAnomalyInferenceEngine:
                 gt_eval = None
 
         # 8. Render static PNG previews for the 4 clinical panels
-        # Normalize heatmap visualization scale cleanly relative to max(0.08, slice_score)
-        vis_vmax = max(float(self.calibration["tau_star"]) * 3.5, slice_score, 1e-4)
+        # Normalize heatmap visualization scale cleanly
+        clamped_ref_tau = max(0.015, min(float(calib["tau_star"]), 0.1))
+        vis_vmax = max(clamped_ref_tau * 3.5, slice_score, 1e-4)
         vis_norm = np.clip(masked_map / vis_vmax, 0.0, 1.0)
         heatmap_rgb = apply_jet_colormap(vis_norm)
         # Keep non-brain background dark zinc/black in the heatmap panel
@@ -532,6 +749,11 @@ class BrainAnomalyInferenceEngine:
             "model_info": {
                 "checkpoint_key": bundle.key,
                 "checkpoint_filename": bundle.filename,
+                "experiment_id": bundle.experiment_id,
+                "experiment_name": bundle.experiment_name,
+                "variant": bundle.variant,
+                "variant_label": bundle.variant_label,
+                "teacher_source": bundle.teacher_source,
                 "branch_mode": branch_mode,
                 "branch_name": BRANCH_MODES[branch_mode]["name"],
                 "device": str(self.device),
@@ -541,7 +763,7 @@ class BrainAnomalyInferenceEngine:
                 "st_branch_score": round(st_max_score, 5),
                 "ae_branch_score": round(ae_max_score, 5),
                 "threshold_tau": round(tau_val, 5),
-                "default_tau_star": float(self.calibration["tau_star"]),
+                "default_tau_star": float(calib["tau_star"]),
                 "is_anomaly": is_anomaly,
                 "verdict": verdict,
                 "lesion_pixels": lesion_pixels,
@@ -551,7 +773,7 @@ class BrainAnomalyInferenceEngine:
                 "inference_time_ms": latency_ms,
                 "vis_vmax": round(vis_vmax, 5),
             },
-            "calibration": self.calibration,
+            "calibration": calib,
             "ground_truth_evaluation": gt_eval,
             "buffers": {
                 "anomaly_map_f32_b64": encode_array_to_base64(masked_map),

@@ -31,6 +31,11 @@
     activeSampleId: null,
     uploadedFile: null,
     branchMode: "combined",
+    selectedExperiment: "k4",
+    selectedVariant: "final",
+    selectedCheckpointKey: "k4_final",
+    availableExperiments: [],
+    availableCheckpoints: [],
     defaultTauStar: 0.01545,
     currentTau: 0.01545,
     currentOpacity: 0.55,
@@ -69,6 +74,9 @@
     selectedFileName: document.getElementById("selected-file-name"),
     selectedFileSize: document.getElementById("selected-file-size"),
     btnRunUpload: document.getElementById("btn-run-upload"),
+
+    selectExperiment: document.getElementById("select-experiment"),
+    badgeExperimentStatus: document.getElementById("badge-experiment-status"),
 
     selectBranchMode: document.getElementById("select-branch-mode"),
     branchModeDescription: document.getElementById("branch-mode-description"),
@@ -481,6 +489,40 @@
     dom.panel1MetaTag.textContent = `${data.original_dimensions.width}×${data.original_dimensions.height} → 256×256`;
     dom.colorbarMaxLabel.textContent = fmtComma(state.visVmax, 3);
 
+    // Update active model metadata badges and calibration text
+    if (data.model_info) {
+      const info = data.model_info;
+      if (info.experiment_id && dom.selectExperiment) {
+        state.selectedExperiment = info.experiment_id;
+        dom.selectExperiment.value = info.experiment_id;
+      }
+      state.selectedVariant = "final";
+      state.selectedCheckpointKey = info.checkpoint_key || `${state.selectedExperiment}_final`;
+
+      const expCode = (info.experiment_id || "K4").toUpperCase();
+      const tauDisplay = fmtComma(m.default_tau_star, 5);
+      if (dom.headerCalibBadge) {
+        dom.headerCalibBadge.innerHTML = `
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>${expCode} Final (τ* = ${tauDisplay})</span>
+        `;
+      }
+    }
+
+    if (data.calibration) {
+      const c = data.calibration;
+      state.defaultTauStar = c.tau_star;
+      if (dom.calibStText) {
+        dom.calibStText.textContent = `${fmtComma(c.q_st_a, 5)} ; ${fmtComma(c.q_st_b, 5)}`;
+      }
+      if (dom.calibAeText) {
+        dom.calibAeText.textContent = `${fmtComma(c.q_ae_a, 5)} ; ${fmtComma(c.q_ae_b, 5)}`;
+      }
+      if (dom.btnResetTau) {
+        dom.btnResetTau.textContent = `Reset ke Ambang Model (τ* = ${fmtComma(c.tau_star, 5)})`;
+      }
+    }
+
     renderInteractivePanels();
   }
 
@@ -500,6 +542,9 @@
       }
       formData.append("tau", String(state.currentTau));
       formData.append("branch_mode", state.branchMode);
+      if (state.selectedCheckpointKey) {
+        formData.append("checkpoint_key", state.selectedCheckpointKey);
+      }
 
       const resp = await fetch("/api/predict", {
         method: "POST",
@@ -779,7 +824,55 @@
       }
     });
 
-    // 4. Branch Mode Selector
+    // 4. Model & Experiment Selection
+    function onModelSelectionChanged() {
+      const expId = dom.selectExperiment ? dom.selectExperiment.value : "k4";
+      const variant = "final";
+
+      state.selectedExperiment = expId;
+      state.selectedVariant = variant;
+      state.selectedCheckpointKey = `${expId}_final`;
+
+      const expMeta = state.availableExperiments.find((e) => e.id === expId);
+      if (expMeta) {
+        const c = expMeta.calibration;
+        state.defaultTauStar = c.tau_star;
+        if (dom.calibStText) {
+          dom.calibStText.textContent = `${fmtComma(c.q_st_a, 5)} ; ${fmtComma(c.q_st_b, 5)}`;
+        }
+        if (dom.calibAeText) {
+          dom.calibAeText.textContent = `${fmtComma(c.q_ae_a, 5)} ; ${fmtComma(c.q_ae_b, 5)}`;
+        }
+        if (dom.btnResetTau) {
+          dom.btnResetTau.textContent = `Reset ke Ambang Model (τ* = ${fmtComma(c.tau_star, 5)})`;
+        }
+        if (dom.badgeExperimentStatus) {
+          dom.badgeExperimentStatus.textContent = expMeta.status || "Terkalibrasi";
+          dom.badgeExperimentStatus.className = `badge ${
+            expMeta.status && expMeta.status.includes("Pulih") ? "badge-emerald" : "badge-rose"
+          }`;
+        }
+        if (dom.branchModeDescription) {
+          dom.branchModeDescription.textContent = `${expMeta.name}. ${expMeta.description}`;
+        }
+
+        // Clamp tau to [0, 1] for interactive display
+        const clampedTau = Math.max(0.0, Math.min(1.0, c.tau_star));
+        applyThresholdTau(clampedTau, true);
+      }
+
+      if (state.uploadedFile) {
+        runPrediction({ file: state.uploadedFile });
+      } else if (state.activeSampleId) {
+        runPrediction({ sampleId: state.activeSampleId });
+      }
+    }
+
+    if (dom.selectExperiment) {
+      dom.selectExperiment.addEventListener("change", onModelSelectionChanged);
+    }
+
+    // 5. Branch Mode Selector
     dom.selectBranchMode.addEventListener("change", (ev) => {
       state.branchMode = ev.target.value;
       dom.branchModeDescription.textContent =
@@ -791,7 +884,7 @@
       }
     });
 
-    // 5. Real-time Threshold Tau Slider & Direct Input
+    // 6. Real-time Threshold Tau Slider & Direct Input
     dom.sliderTau.addEventListener("input", (ev) => {
       applyThresholdTau(ev.target.value, false);
     });
@@ -867,11 +960,22 @@
       if (health.status === "ok") {
         const devLabel = health.device.toUpperCase();
         dom.headerDeviceText.textContent = `Peladen Aktif (${devLabel} • In-Memory)`;
+        state.availableExperiments = health.available_experiments || [];
+        state.availableCheckpoints = health.available_checkpoints || [];
+        state.selectedCheckpointKey = health.default_checkpoint || "k4_final";
+
         const c = health.calibration;
         state.defaultTauStar = c.tau_star;
         state.currentTau = c.tau_star;
-        dom.calibStText.textContent = `${fmtComma(c.q_st_a, 5)} ; ${fmtComma(c.q_st_b, 5)}`;
-        dom.calibAeText.textContent = `${fmtComma(c.q_ae_a, 5)} ; ${fmtComma(c.q_ae_b, 5)}`;
+        if (dom.calibStText) {
+          dom.calibStText.textContent = `${fmtComma(c.q_st_a, 5)} ; ${fmtComma(c.q_st_b, 5)}`;
+        }
+        if (dom.calibAeText) {
+          dom.calibAeText.textContent = `${fmtComma(c.q_ae_a, 5)} ; ${fmtComma(c.q_ae_b, 5)}`;
+        }
+        if (dom.btnResetTau) {
+          dom.btnResetTau.textContent = `Reset ke Ambang Model (τ* = ${fmtComma(c.tau_star, 5)})`;
+        }
       }
 
       if (samplesData.samples && samplesData.samples.length > 0) {
@@ -879,8 +983,17 @@
         const params = new URLSearchParams(window.location.search);
         const qSample = params.get("sample");
         const qBranch = params.get("branch");
+        const qModel = params.get("model");
+        const qVariant = params.get("variant");
         const qTau = params.get("tau");
         const qAlert = params.get("alert");
+
+        if (qModel && dom.selectExperiment) {
+          dom.selectExperiment.value = qModel;
+          state.selectedExperiment = qModel;
+        }
+        state.selectedVariant = "final";
+        state.selectedCheckpointKey = `${state.selectedExperiment}_final`;
 
         if (qBranch && BRANCH_DESCRIPTIONS[qBranch]) {
           state.branchMode = qBranch;

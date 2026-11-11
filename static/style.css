@@ -1,80 +1,82 @@
 /* ==========================================================================
-   Shadcn/UI & Radix UI Dark Clinical Design System (Zinc Palette)
-   Sistem Skrining Computer-Aided Detection (CADe) Anomali Brain MRI
+   NeuroCADe - Clinical Brain MRI Anomaly Detection Web Application
+   Design System: Shadcn/ui & Radix Modern Dark Zinc Aesthetic
+   Principles: Simplicity, Spaciousness, High Contrast, Refined Spacing
    ========================================================================== */
 
 :root {
-  /* Shadcn/UI Zinc Dark Mode Tokens */
+  /* Core Zinc Color Palette */
   --background: #09090b;
-  --foreground: #fafafa;
+  --foreground: #f4f4f5;
 
   --card: #111114;
-  --card-elevated: #18181b;
-  --card-foreground: #fafafa;
+  --card-elevated: #18181c;
+  --card-hover: #1e1e24;
 
-  --popover: #18181b;
-  --popover-foreground: #fafafa;
+  --popover: #111114;
+  --popover-foreground: #f4f4f5;
 
   --primary: #fafafa;
-  --primary-foreground: #09090b;
+  --primary-foreground: #18181b;
+  --primary-hover: #e4e4e7;
 
-  --secondary: #27272a;
-  --secondary-hover: #3f3f46;
-  --secondary-foreground: #fafafa;
+  --secondary: #1f1f25;
+  --secondary-foreground: #e4e4e7;
+  --secondary-hover: #272730;
 
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --subtle-foreground: #71717a;
+  --muted: #1c1c22;
+  --muted-foreground: #82828e;
 
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
+  --accent: #272730;
+  --accent-foreground: #f4f4f5;
 
-  --border: #27272a;
-  --border-subtle: #1f1f23;
-  --input: #27272a;
-  --ring: #52525b;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: #3f3f46;
 
-  /* Clinical Semantic Accents */
-  --blue-accent: #3b82f6;
-  --blue-bg: rgba(59, 130, 246, 0.12);
-  --blue-border: rgba(59, 130, 246, 0.35);
+  /* Clinical State Colors */
+  --cyan-text: #22d3ee;
+  --cyan-bg: rgba(34, 211, 238, 0.08);
+  --cyan-border: rgba(34, 211, 238, 0.25);
 
   --emerald-text: #34d399;
-  --emerald-bg: rgba(16, 185, 129, 0.12);
-  --emerald-border: rgba(16, 185, 129, 0.35);
+  --emerald-bg: rgba(52, 211, 153, 0.08);
+  --emerald-border: rgba(52, 211, 153, 0.25);
 
   --rose-text: #fb7185;
-  --rose-solid: #ef4444;
-  --rose-bg: rgba(244, 63, 94, 0.12);
-  --rose-border: rgba(244, 63, 94, 0.42);
+  --rose-bg: rgba(251, 113, 133, 0.08);
+  --rose-border: rgba(251, 113, 133, 0.25);
 
   --amber-text: #fbbf24;
-  --amber-bg: rgba(245, 158, 11, 0.12);
-  --amber-border: rgba(245, 158, 11, 0.35);
+  --amber-bg: rgba(251, 191, 36, 0.08);
+  --amber-border: rgba(251, 191, 36, 0.25);
 
-  --cyan-text: #22d3ee;
-  --cyan-bg: rgba(6, 182, 212, 0.12);
-  --cyan-border: rgba(6, 182, 212, 0.38);
-
-  /* Consistent Spacing Scale (4px/8px Grid) */
-  --space-1: 0.25rem;   /* 4px */
-  --space-2: 0.5rem;    /* 8px */
-  --space-3: 0.75rem;   /* 12px */
-  --space-4: 1rem;      /* 16px */
-  --space-5: 1.25rem;   /* 20px */
-  --space-6: 1.5rem;    /* 24px */
-  --space-8: 2rem;      /* 32px */
-
-  /* Border Radius Tokens */
-  --radius-sm: 0.375rem; /* 6px */
-  --radius-md: 0.5rem;   /* 8px */
-  --radius-lg: 0.75rem;  /* 12px */
-
-  /* Typography */
+  /* Typography Scales */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace;
+
+  /* Spacing Scale (Spacious & Balanced) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  /* Border Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
 }
 
+/* ==========================================================================
+   CSS Reset & Base Styles
+   ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -82,47 +84,51 @@
 }
 
 html, body {
-  min-height: 100vh;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
-/* Custom Scrollbar */
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--secondary);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--secondary-hover);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* ==========================================================================
-   Top Navigation Header
+   Top Clinical Header (Simplicity & Modern Polish)
    ========================================================================== */
 .app-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: 64px;
-  background-color: rgba(9, 9, 11, 0.88);
-  backdrop-filter: blur(12px);
+  height: 68px;
+  background-color: rgba(9, 9, 11, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  padding: 0 var(--space-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 0 var(--space-8);
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 
 .brand-group {
@@ -132,39 +138,36 @@ html, body {
 }
 
 .brand-icon {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  background: linear-gradient(135deg, #18181c 0%, #22222a 100%);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cyan-text);
-  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 .brand-titles {
   display: flex;
-  flex-direction: column;
-}
-
-.brand-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-3);
 }
 
 .brand-title {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--foreground);
 }
 
 .brand-subtitle {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
   color: var(--muted-foreground);
+  letter-spacing: -0.01em;
 }
 
 .header-badges {
@@ -173,139 +176,147 @@ html, body {
   gap: var(--space-3);
 }
 
-/* Shadcn Badge Component */
+/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 5px 11px;
+  border-radius: var(--radius-sm);
   font-size: 11.5px;
   font-weight: 500;
-  border-radius: 9999px;
+  letter-spacing: -0.01em;
   border: 1px solid var(--border);
   background-color: var(--card-elevated);
   color: var(--foreground);
-  white-space: nowrap;
 }
 
 .badge-mono {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
+  background-color: var(--card-elevated);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+.badge-device {
+  font-size: 12px;
+  background-color: var(--card-elevated);
+  border-color: var(--border);
+  color: var(--foreground);
 }
 
 .badge-cyan {
   background-color: var(--cyan-bg);
-  border-color: var(--cyan-border);
   color: var(--cyan-text);
+  border-color: var(--cyan-border);
 }
 
 .badge-emerald {
   background-color: var(--emerald-bg);
-  border-color: var(--emerald-border);
   color: var(--emerald-text);
+  border-color: var(--emerald-border);
 }
 
 .badge-rose {
   background-color: var(--rose-bg);
-  border-color: var(--rose-border);
   color: var(--rose-text);
-}
-
-.badge-amber {
-  background-color: var(--amber-bg);
-  border-color: var(--amber-border);
-  color: var(--amber-text);
+  border-color: var(--rose-border);
 }
 
 .status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  background-color: #71717a;
+  transition: background-color 0.25s ease;
+}
+
+.status-dot.online {
   background-color: var(--emerald-text);
-  box-shadow: 0 0 8px var(--emerald-text);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+}
+
+.status-dot.error {
+  background-color: var(--rose-text);
+  box-shadow: 0 0 8px rgba(251, 113, 133, 0.55);
 }
 
 /* ==========================================================================
-   Main Layout Grid
+   Main Dashboard Layout (Generous Breathing Room)
    ========================================================================== */
 .app-container {
   max-width: 1640px;
   margin: 0 auto;
-  padding: var(--space-6);
+  padding: var(--space-7) var(--space-8);
   display: grid;
-  grid-template-columns: 380px minmax(0, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: 360px 1fr;
+  gap: var(--space-7);
   align-items: start;
 }
 
 @media (max-width: 1200px) {
   .app-container {
     grid-template-columns: 1fr;
+    padding: var(--space-5) var(--space-6);
+    gap: var(--space-6);
   }
 }
 
 .sidebar-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .main-column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 /* ==========================================================================
-   Shadcn Card Component
+   Card Component (Modern, Clean, Spacious)
    ========================================================================== */
 .card {
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.2s ease;
   overflow: hidden;
 }
 
+.card:hover {
+  border-color: var(--border-hover);
+}
+
 .card-header {
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-5) var(--space-6) var(--space-4) var(--space-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.card-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .card-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--foreground);
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.card-description {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
-
 .card-body {
-  padding: var(--space-5);
+  padding: 0 var(--space-6) var(--space-6) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 /* ==========================================================================
-   Radix/Shadcn Tabs Component
+   Tabs Component (Input Acquisition)
    ========================================================================== */
 .tabs-list {
   display: grid;
@@ -325,14 +336,13 @@ html, body {
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 500;
-  padding: 7px 12px;
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
 }
 
 .tab-trigger:hover {
@@ -342,13 +352,14 @@ html, body {
 .tab-trigger.active {
   background-color: var(--secondary);
   color: var(--foreground);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .tab-content {
   display: none;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .tab-content.active {
@@ -360,12 +371,12 @@ html, body {
    ========================================================================== */
 .dropzone {
   border: 1.5px dashed var(--border);
-  border-radius: var(--radius-md);
-  background-color: rgba(24, 24, 27, 0.45);
-  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background-color: rgba(24, 24, 28, 0.4);
+  padding: var(--space-7) var(--space-5);
   text-align: center;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: all 0.2s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -375,12 +386,12 @@ html, body {
 .dropzone:hover,
 .dropzone.drag-over {
   border-color: var(--cyan-text);
-  background-color: rgba(6, 182, 212, 0.06);
+  background-color: rgba(34, 211, 238, 0.05);
 }
 
 .dropzone-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background-color: var(--card-elevated);
   border: 1px solid var(--border);
@@ -406,10 +417,10 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background-color: var(--card-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-size: 12px;
 }
 
@@ -420,13 +431,13 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 220px;
+  max-width: 210px;
 }
 
 /* Filter Pills for Sample Gallery */
 .sample-filter-bar {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .filter-pill {
@@ -434,17 +445,18 @@ html, body {
   background-color: var(--background);
   border: 1px solid var(--border);
   color: var(--muted-foreground);
-  padding: 5px 8px;
-  font-size: 11.5px;
+  padding: 6px 10px;
+  font-size: 12px;
   font-weight: 500;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s ease;
+  text-align: center;
 }
 
 .filter-pill:hover {
   color: var(--foreground);
-  border-color: var(--ring);
+  border-color: var(--border-hover);
 }
 
 .filter-pill.active {
@@ -456,8 +468,8 @@ html, body {
 .sample-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
+  gap: var(--space-2);
+  max-height: 230px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -466,7 +478,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 8px 10px;
+  padding: 9px 12px;
   background-color: var(--background);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -478,11 +490,11 @@ html, body {
 
 .sample-item:hover {
   background-color: var(--card-elevated);
-  border-color: var(--ring);
+  border-color: var(--border-hover);
 }
 
 .sample-item.active {
-  background-color: rgba(6, 182, 212, 0.08);
+  background-color: rgba(34, 211, 238, 0.08);
   border-color: var(--cyan-text);
 }
 
@@ -552,12 +564,12 @@ html, body {
 
 .field-value-badge {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--cyan-text);
   background-color: var(--cyan-bg);
   border: 1px solid var(--cyan-border);
-  padding: 1px 8px;
+  padding: 1px 7px;
   border-radius: var(--radius-sm);
 }
 
@@ -584,25 +596,26 @@ html, body {
 .branch-desc-box {
   font-size: 11.5px;
   color: var(--muted-foreground);
-  background-color: var(--background);
+  background-color: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-/* Radix-styled Range Slider */
+/* Range Slider */
 .slider-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-1) 0;
 }
 
 .range-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 5px;
   background: var(--secondary);
   border-radius: 999px;
   outline: none;
@@ -617,13 +630,13 @@ html, body {
   border-radius: 50%;
   background: var(--foreground);
   border: 2px solid var(--background);
-  box-shadow: 0 0 0 1px var(--ring), 0 2px 4px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 1px var(--ring), 0 2px 6px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: transform 0.12s ease;
 }
 
 .range-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.15);
 }
 
 .tau-input-row {
@@ -636,16 +649,16 @@ html, body {
 .number-input-mono {
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 6px 10px;
+  padding: 7px 11px;
 }
 
-/* Radix Switch */
+/* Switches */
 .switch-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 8px 10px;
+  padding: 10px 14px;
   background-color: var(--background);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -661,11 +674,6 @@ html, body {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--foreground);
-}
-
-.switch-subtitle {
-  font-size: 11px;
-  color: var(--muted-foreground);
 }
 
 .switch-btn {
@@ -687,7 +695,7 @@ html, body {
 }
 
 .switch-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -707,7 +715,7 @@ html, body {
   background-color: var(--background);
 }
 
-/* Shadcn Buttons */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -725,7 +733,7 @@ html, body {
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -736,7 +744,7 @@ html, body {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #e4e4e7;
+  background-color: var(--primary-hover);
 }
 
 .btn-secondary {
@@ -760,16 +768,20 @@ html, body {
 }
 
 .btn-sm {
-  font-size: 11.5px;
-  padding: 6px 10px;
+  font-size: 12px;
+  padding: 6px 11px;
 }
 
-/* Calibration Metadata Table */
+.btn-full {
+  width: 100%;
+}
+
+/* Calibration Metadata Table (Minimalist & Compact) */
 .calib-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding-top: var(--space-2);
+  gap: var(--space-2);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -777,31 +789,33 @@ html, body {
   background-color: var(--background);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .calib-key {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .calib-val {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--foreground);
   font-weight: 500;
 }
 
 /* ==========================================================================
-   Right Workspace: KPI Metric Cards
+   Right Workspace: KPI Metric Cards (Crisp & Spacious)
    ========================================================================== */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (max-width: 960px) {
@@ -813,52 +827,53 @@ html, body {
 .kpi-card {
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 112px;
+  gap: var(--space-3);
+  min-height: 116px;
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.3);
   transition: border-color 0.2s ease;
 }
 
 .kpi-card.verdict-normal {
   border-color: var(--emerald-border);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--card) 100%);
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.05) 0%, var(--card) 100%);
 }
 
 .kpi-card.verdict-anomaly {
   border-color: var(--rose-border);
-  background: linear-gradient(180deg, rgba(244, 63, 94, 0.08) 0%, var(--card) 100%);
+  background: linear-gradient(180deg, rgba(251, 113, 133, 0.07) 0%, var(--card) 100%);
 }
 
 .kpi-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--muted-foreground);
 }
 
 .kpi-main-value {
   font-family: var(--font-mono);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--foreground);
 }
 
 .kpi-main-value.verdict-text-normal {
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--emerald-text);
 }
 
 .kpi-main-value.verdict-text-anomaly {
   font-family: var(--font-sans);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--rose-text);
 }
 
@@ -877,7 +892,7 @@ html, body {
 .viewport-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 @media (max-width: 768px) {
@@ -889,14 +904,15 @@ html, body {
 .viewport-card {
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
 }
 
 .viewport-header {
-  padding: 10px var(--space-4);
+  padding: var(--space-3) var(--space-5);
   background-color: var(--card-elevated);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -905,27 +921,11 @@ html, body {
   gap: var(--space-2);
 }
 
-.viewport-title-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.panel-index {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background-color: var(--secondary);
-  color: var(--muted-foreground);
-  border: 1px solid var(--border);
-}
-
 .viewport-title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--foreground);
+  letter-spacing: -0.01em;
 }
 
 .viewport-tag {
@@ -938,11 +938,11 @@ html, body {
   position: relative;
   background-color: #050507;
   width: 100%;
-  height: 284px;
+  height: 290px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-2);
+  padding: var(--space-3);
 }
 
 .mri-canvas {
@@ -950,13 +950,13 @@ html, body {
   height: 264px;
   object-fit: contain;
   border-radius: var(--radius-sm);
-  border: 1px solid #1f1f26;
+  border: 1px solid #1c1c22;
   cursor: crosshair;
   image-rendering: auto;
 }
 
 .viewport-footer {
-  padding: 8px var(--space-4);
+  padding: 10px var(--space-5);
   background-color: var(--card);
   border-top: 1px solid var(--border-subtle);
   display: flex;
@@ -964,10 +964,15 @@ html, body {
   justify-content: space-between;
   font-size: 11.5px;
   color: var(--muted-foreground);
-  min-height: 36px;
+  min-height: 40px;
 }
 
-/* Colorbar Legend inside Panel 2 Footer */
+.footer-caption {
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+
+/* Colorbar inside Panel 2 Footer */
 .colorbar-wrap {
   display: flex;
   align-items: center;
@@ -977,7 +982,7 @@ html, body {
 
 .colorbar-gradient {
   flex: 1;
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
   background: linear-gradient(90deg, #000080 0%, #0000ff 18%, #00ffff 38%, #00ff00 55%, #ffff00 75%, #ff0000 92%, #800000 100%);
   border: 1px solid var(--border);
@@ -986,19 +991,20 @@ html, body {
 .legend-inline {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .legend-swatch-item {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
 }
 
 .swatch-box {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
 }
 
@@ -1008,19 +1014,20 @@ html, body {
 .telemetry-bar {
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-4);
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.3);
 }
 
 .hover-inspector {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted-foreground);
@@ -1033,7 +1040,7 @@ html, body {
 .action-group {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 /* ==========================================================================
@@ -1044,7 +1051,7 @@ html, body {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-md);
   border: 1px solid var(--rose-border);
   background-color: var(--rose-bg);
