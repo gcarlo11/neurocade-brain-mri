@@ -10,6 +10,8 @@ A clinical-grade, high-performance web workstation for **unsupervised anomaly de
 
 Developed as a software product fulfillment for Undergraduate Thesis (*Skripsi*) at **Jurusan Teknik Informatika, Fakultas Ilmu Komputer, Universitas Sriwijaya (UNSRI)**.
 
+> 📖 **Dokumentasi Lengkap & Relevansi Skripsi:** Silakan merujuk pada [DOKUMENTASI_SOFTWARE.md](DOKUMENTASI_SOFTWARE.md) untuk pembahasan arsitektur modular, penjelasan detail berkas kode, relevansi per bab skripsi, dan panduan tanya-jawab sidang komprehensif.
+
 ---
 
 ## Key Features
@@ -31,6 +33,7 @@ Developed as a software product fulfillment for Undergraduate Thesis (*Skripsi*)
 ## Repository Structure
 
 ```text
+├── DOKUMENTASI_SOFTWARE.md     # Penjelasan lengkap arsitektur, kode, dan relevansi skripsi
 ├── app.py                      # FastAPI application and RESTful route definitions
 ├── inference_engine.py         # PyTorch inference engine, ROI segmentation, and calibration
 ├── model.py                    # PDN-Small, Autoencoder, and EfficientAD neural network architecture
@@ -46,7 +49,12 @@ Developed as a software product fulfillment for Undergraduate Thesis (*Skripsi*)
 ├── static/                     # Frontend client assets
 │   ├── index.html              # Single-page clinical dashboard DOM
 │   ├── style.css               # Shadcn/Radix zinc dark theme styles
-│   └── app.js                  # ES6+ interactive canvas logic and binary decoding
+│   └── js/                     # Native ES6 modular client architecture
+│       ├── state.js            # Reactive application state and constants
+│       ├── utils.js            # Pure binary decoders, colormaps, and edge detection
+│       ├── api.js              # FastAPI REST client abstraction
+│       ├── renderer.js         # 60 FPS HTML5 Canvas engine and KPI calculator
+│       └── main.js             # Event listeners, DOM binding, and bootstrapper
 └── tests/
     ├── test_web_app.py         # Automated EP and BVA Black-Box test suite
     ├── capture_screenshots.py  # Headless browser automated screenshot capture

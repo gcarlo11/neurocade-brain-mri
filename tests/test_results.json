@@ -473,61 +473,61 @@
   "latency_benchmark": {
     "device": "cpu",
     "runs": 10,
-    "engine_mean_ms": 525.36,
-    "engine_std_ms": 17.26,
-    "engine_min_ms": 502.88,
-    "engine_max_ms": 565.65,
-    "roundtrip_mean_ms": 557.12,
+    "engine_mean_ms": 449.18,
+    "engine_std_ms": 40.16,
+    "engine_min_ms": 415.44,
+    "engine_max_ms": 550.93,
+    "roundtrip_mean_ms": 494.2,
     "per_sample": [
       {
         "id": "normal_01",
-        "engine_ms": 565.65,
-        "roundtrip_ms": 594.76
+        "engine_ms": 418.65,
+        "roundtrip_ms": 444.13
       },
       {
         "id": "normal_02",
-        "engine_ms": 522.1,
-        "roundtrip_ms": 552.07
+        "engine_ms": 429.19,
+        "roundtrip_ms": 464.24
       },
       {
         "id": "normal_03",
-        "engine_ms": 511.18,
-        "roundtrip_ms": 539.11
+        "engine_ms": 462.37,
+        "roundtrip_ms": 512.58
       },
       {
         "id": "normal_04",
-        "engine_ms": 540.61,
-        "roundtrip_ms": 571.71
+        "engine_ms": 464.53,
+        "roundtrip_ms": 503.46
       },
       {
         "id": "normal_05",
-        "engine_ms": 525.59,
-        "roundtrip_ms": 557.0
+        "engine_ms": 550.93,
+        "roundtrip_ms": 607.8
       },
       {
         "id": "tumor_01",
-        "engine_ms": 526.02,
-        "roundtrip_ms": 559.42
+        "engine_ms": 421.51,
+        "roundtrip_ms": 448.36
       },
       {
         "id": "tumor_02",
-        "engine_ms": 517.13,
-        "roundtrip_ms": 550.61
+        "engine_ms": 459.11,
+        "roundtrip_ms": 506.27
       },
       {
         "id": "tumor_03",
-        "engine_ms": 523.05,
-        "roundtrip_ms": 556.47
+        "engine_ms": 415.44,
+        "roundtrip_ms": 473.17
       },
       {
         "id": "tumor_04",
-        "engine_ms": 519.4,
-        "roundtrip_ms": 553.76
+        "engine_ms": 432.15,
+        "roundtrip_ms": 484.69
       },
       {
         "id": "tumor_05",
-        "engine_ms": 502.88,
-        "roundtrip_ms": 536.34
+        "engine_ms": 437.87,
+        "roundtrip_ms": 497.28
       }
     ]
   }

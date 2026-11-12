@@ -30,6 +30,7 @@
     sampleFilter: "all",
     activeSampleId: null,
     uploadedFile: null,
+    uploadedGtFile: null,
     branchMode: "combined",
     selectedExperiment: "k4",
     selectedVariant: "final",
@@ -73,6 +74,15 @@
     selectedFileBox: document.getElementById("selected-file-box"),
     selectedFileName: document.getElementById("selected-file-name"),
     selectedFileSize: document.getElementById("selected-file-size"),
+    btnRemoveFile: document.getElementById("btn-remove-file"),
+
+    gtUploadInput: document.getElementById("gt-upload-input"),
+    gtUploadDropzone: document.getElementById("gt-upload-dropzone"),
+    selectedGtBox: document.getElementById("selected-gt-box"),
+    selectedGtName: document.getElementById("selected-gt-name"),
+    selectedGtSize: document.getElementById("selected-gt-size"),
+    btnRemoveGt: document.getElementById("btn-remove-gt"),
+
     btnRunUpload: document.getElementById("btn-run-upload"),
 
     selectExperiment: document.getElementById("select-experiment"),
@@ -421,6 +431,11 @@
       dom.kpiDiceValue.textContent = `Dice: ${fmtComma(dice, 4)}`;
       dom.kpiIouLabel.textContent = "IoU terhadap Pakar:";
       dom.kpiIouValue.textContent = fmtComma(iou, 4);
+    } else if (gt !== null && gtPixels === 0) {
+      const fpRate = state.brainPixels > 0 ? (lesionPixels / state.brainPixels) * 100.0 : 0.0;
+      dom.kpiDiceValue.textContent = lesionPixels === 0 ? "Spesifisitas 100%" : `FP: ${fmtComma(fpRate, 2)}%`;
+      dom.kpiIouLabel.textContent = "Piksel Positif Palsu:";
+      dom.kpiIouValue.textContent = `${lesionPixels} px`;
     } else if (gt === null && state.activeSampleId && state.activeSampleId.startsWith("normal")) {
       const fpRate = state.brainPixels > 0 ? (lesionPixels / state.brainPixels) * 100.0 : 0.0;
       dom.kpiDiceValue.textContent = lesionPixels === 0 ? "Spesifisitas 100%" : `FP: ${fmtComma(fpRate, 2)}%`;
@@ -463,6 +478,8 @@
       state.gtMask = null;
       state.gtEdgeMask = null;
       dom.switchGtContour.disabled = true;
+      dom.gtSwitchSubtitle.textContent = "Tidak ada masker pakar (irisan normal / tanpa label)";
+    }
       dom.gtSwitchSubtitle.textContent = "Tidak ada masker pakar (irisan normal / unggahan)";
     }
 
@@ -527,9 +544,9 @@
   }
 
   /**
-   * Execute inference via POST /api/predict using either sample_id or uploaded File.
+   * Execute inference via POST /api/predict using either sample_id or uploaded File (with optional Ground Truth).
    */
-  async function runPrediction({ sampleId = null, file = null } = {}) {
+  async function runPrediction({ sampleId = null, file = null, gtFile = null } = {}) {
     try {
       hideAlert();
       dom.kpiVerdictBadge.textContent = "MEMPROSES...";
@@ -537,8 +554,14 @@
       const formData = new FormData();
       if (file) {
         formData.append("file", file);
+        if (gtFile) {
+          formData.append("gt_file", gtFile);
+        }
       } else if (sampleId) {
         formData.append("sample_id", sampleId);
+        if (gtFile) {
+          formData.append("gt_file", gtFile);
+        }
       }
       formData.append("tau", String(state.currentTau));
       formData.append("branch_mode", state.branchMode);
@@ -600,7 +623,8 @@
 
       btn.addEventListener("click", () => {
         state.activeSampleId = sample.id;
-        state.uploadedFile = null;
+        resetFileUpload();
+        resetGtUpload();
         renderSampleGallery();
         runPrediction({ sampleId: sample.id });
       });
@@ -786,7 +810,7 @@
       });
     });
 
-    // 3. File upload dropzone & input
+    // 3. File upload dropzone & input (MRI Image)
     dom.uploadDropzone.addEventListener("click", () => dom.fileUploadInput.click());
     dom.uploadDropzone.addEventListener("dragover", (ev) => {
       ev.preventDefault();
@@ -808,19 +832,87 @@
       }
     });
 
+    // Remove MRI file button
+    if (dom.btnRemoveFile) {
+      dom.btnRemoveFile.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        resetFileUpload();
+      });
+    }
+
+    // Ground Truth upload dropzone & input (Optional)
+    if (dom.gtUploadDropzone && dom.gtUploadInput) {
+      dom.gtUploadDropzone.addEventListener("click", () => dom.gtUploadInput.click());
+      dom.gtUploadDropzone.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        dom.gtUploadDropzone.classList.add("drag-over");
+      });
+      dom.gtUploadDropzone.addEventListener("dragleave", () => {
+        dom.gtUploadDropzone.classList.remove("drag-over");
+      });
+      dom.gtUploadDropzone.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        dom.gtUploadDropzone.classList.remove("drag-over");
+        if (ev.dataTransfer.files && ev.dataTransfer.files.length > 0) {
+          handleSelectedGtFile(ev.dataTransfer.files[0]);
+        }
+      });
+      dom.gtUploadInput.addEventListener("change", (ev) => {
+        if (ev.target.files && ev.target.files.length > 0) {
+          handleSelectedGtFile(ev.target.files[0]);
+        }
+      });
+    }
+
+    // Remove Ground Truth file button
+    if (dom.btnRemoveGt) {
+      dom.btnRemoveGt.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        resetGtUpload();
+      });
+    }
+
     function handleSelectedUploadFile(file) {
       state.uploadedFile = file;
-      dom.selectedFileBox.style.display = "flex";
-      dom.selectedFileName.textContent = file.name;
-      dom.selectedFileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      if (dom.uploadDropzone) dom.uploadDropzone.style.display = "none";
+      if (dom.selectedFileBox) {
+        dom.selectedFileBox.style.display = "flex";
+        dom.selectedFileName.textContent = file.name;
+        dom.selectedFileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      }
       dom.btnRunUpload.disabled = false;
+    }
+
+    function resetFileUpload() {
+      state.uploadedFile = null;
+      if (dom.fileUploadInput) dom.fileUploadInput.value = "";
+      if (dom.selectedFileBox) dom.selectedFileBox.style.display = "none";
+      if (dom.uploadDropzone) dom.uploadDropzone.style.display = "flex";
+      if (dom.btnRunUpload) dom.btnRunUpload.disabled = true;
+    }
+
+    function handleSelectedGtFile(file) {
+      state.uploadedGtFile = file;
+      if (dom.gtUploadDropzone) dom.gtUploadDropzone.style.display = "none";
+      if (dom.selectedGtBox) {
+        dom.selectedGtBox.style.display = "flex";
+        dom.selectedGtName.textContent = file.name;
+        dom.selectedGtSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      }
+    }
+
+    function resetGtUpload() {
+      state.uploadedGtFile = null;
+      if (dom.gtUploadInput) dom.gtUploadInput.value = "";
+      if (dom.selectedGtBox) dom.selectedGtBox.style.display = "none";
+      if (dom.gtUploadDropzone) dom.gtUploadDropzone.style.display = "flex";
     }
 
     dom.btnRunUpload.addEventListener("click", () => {
       if (state.uploadedFile) {
         state.activeSampleId = null;
         renderSampleGallery();
-        runPrediction({ file: state.uploadedFile });
+        runPrediction({ file: state.uploadedFile, gtFile: state.uploadedGtFile });
       }
     });
 
@@ -862,7 +954,7 @@
       }
 
       if (state.uploadedFile) {
-        runPrediction({ file: state.uploadedFile });
+        runPrediction({ file: state.uploadedFile, gtFile: state.uploadedGtFile });
       } else if (state.activeSampleId) {
         runPrediction({ sampleId: state.activeSampleId });
       }
@@ -878,7 +970,7 @@
       dom.branchModeDescription.textContent =
         BRANCH_DESCRIPTIONS[state.branchMode] || BRANCH_DESCRIPTIONS.combined;
       if (state.uploadedFile) {
-        runPrediction({ file: state.uploadedFile });
+        runPrediction({ file: state.uploadedFile, gtFile: state.uploadedGtFile });
       } else if (state.activeSampleId) {
         runPrediction({ sampleId: state.activeSampleId });
       }
